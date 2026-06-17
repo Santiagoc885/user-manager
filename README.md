@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# User Manager — Gestión de usuarios con autenticación
 
-## Getting Started
+Aplicación web desarrollada con **Next.js** (App Router) que permite la gestión completa de usuarios con autenticación, roles y persistencia en **MongoDB**.
 
-First, run the development server:
+## Características
+
+- Autenticación con email y contraseña
+- Dashboard protegido para usuarios autenticados
+- Panel de administración CRUD (solo rol `admin`)
+- Componente reutilizable `UserCard` con estilos por rol
+- Capa de servicios separada de las vistas
+- Contraseñas hasheadas con **bcrypt**
+- Email de bienvenida al crear usuarios con **Nodemailer**
+
+## Requisitos previos
+
+- Node.js 18+
+- Cuenta en [MongoDB Atlas](https://cloud.mongodb.com)
+- (Opcional) Cuenta Gmail con contraseña de aplicación para emails
+
+## Instalación
 
 ```bash
+# Clonar el repositorio
+git clone <tu-repo-url>
+cd user-manager
+
+# Instalar dependencias
+npm install
+
+# Configurar variables de entorno
+cp .env.example .env.local
+# Editar .env.local con tus credenciales
+
+# Crear usuario administrador inicial
+node scripts/seed-admin.js
+
+# Iniciar en desarrollo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Variables de entorno
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Descripción |
+|----------|-------------|
+| `MONGODB_URI` | Cadena de conexión a MongoDB Atlas |
+| `GMAIL_USER` | Email de Gmail para enviar correos |
+| `GMAIL_APP_PASSWORD` | Contraseña de aplicación de Gmail |
 
-## Learn More
+### Configurar Gmail para Nodemailer
 
-To learn more about Next.js, take a look at the following resources:
+1. Activa la verificación en 2 pasos en tu cuenta de Google
+2. Ve a [Contraseñas de aplicación](https://myaccount.google.com/apppasswords)
+3. Genera una contraseña para "Correo"
+4. Usa esa contraseña como `GMAIL_APP_PASSWORD`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Credenciales por defecto (seed)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Después de ejecutar `node scripts/seed-admin.js`:
 
-## Deploy on Vercel
+- **Email:** `admin@usermanager.com`
+- **Contraseña:** `admin123`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estructura del proyecto
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── auth/login/     # POST - Autenticación
+│   │   └── users/          # GET, POST, PUT, DELETE
+│   ├── login/              # Vista de login
+│   ├── dashboard/          # Dashboard protegido
+│   └── admin/users/        # CRUD de usuarios (solo admin)
+├── components/
+│   ├── UserCard.js         # Tarjeta reutilizable de usuario
+│   └── UserForm.js         # Formulario crear/editar
+├── lib/
+│   ├── mongodb.js          # Conexión a MongoDB
+│   └── email.js            # Envío de emails
+├── models/
+│   └── User.js             # Modelo Mongoose
+└── services/
+    ├── authService.js      # Servicio de autenticación
+    └── userService.js      # Servicio CRUD usuarios
+```
+
+## Rutas de la aplicación
+
+| Ruta | Acceso | Descripción |
+|------|--------|-------------|
+| `/login` | Público | Inicio de sesión |
+| `/dashboard` | Autenticado | Panel del usuario |
+| `/admin/users` | Admin | Gestión de usuarios |
+
+## API Routes
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `POST` | `/api/auth/login` | Autenticar usuario |
+| `GET` | `/api/users` | Listar usuarios |
+| `POST` | `/api/users` | Crear usuario |
+| `PUT` | `/api/users/[id]` | Actualizar usuario |
+| `DELETE` | `/api/users/[id]` | Eliminar usuario |
+
+## Despliegue en Vercel
+
+1. Sube el proyecto a GitHub
+2. Importa el repositorio en [Vercel](https://vercel.com)
+3. Configura las variables de entorno en el panel de Vercel:
+   - `MONGODB_URI`
+   - `GMAIL_USER`
+   - `GMAIL_APP_PASSWORD`
+4. Despliega
+
+## Tecnologías
+
+- [Next.js](https://nextjs.org) 16 — App Router
+- [React](https://react.dev) 19
+- [MongoDB](https://www.mongodb.com) + [Mongoose](https://mongoosejs.com)
+- [bcryptjs](https://www.npmjs.com/package/bcryptjs)
+- [Nodemailer](https://nodemailer.com)
+
+## Autor del requerimiento
+
+David Henao Bustamante
