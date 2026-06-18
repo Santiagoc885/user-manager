@@ -2,11 +2,25 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
+import type { UserRole } from '@/types/user';
 
-export async function PUT(request, { params }) {
+interface RouteParams {
+  params: Promise<{ id: string }>;
+}
+
+interface UpdateUserBody {
+  nombre?: string;
+  cc?: string;
+  email?: string;
+  password?: string;
+  role?: UserRole;
+}
+
+export async function PUT(request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
-    const { nombre, cc, email, password, role } = await request.json();
+    const { nombre, cc, email, password, role } =
+      (await request.json()) as UpdateUserBody;
 
     if (!nombre || !cc || !email || !role) {
       return NextResponse.json(
@@ -17,7 +31,13 @@ export async function PUT(request, { params }) {
 
     await connectDB();
 
-    const updateData = {
+    const updateData: {
+      nombre: string;
+      cc: string;
+      email: string;
+      role: UserRole;
+      password?: string;
+    } = {
       nombre,
       cc,
       email: email.toLowerCase(),
@@ -50,7 +70,7 @@ export async function PUT(request, { params }) {
   }
 }
 
-export async function DELETE(request, { params }) {
+export async function DELETE(_request: Request, { params }: RouteParams) {
   try {
     const { id } = await params;
 

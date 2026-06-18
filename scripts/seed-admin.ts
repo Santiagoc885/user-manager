@@ -1,15 +1,19 @@
-/**
- * Script para crear el usuario administrador inicial.
- * Ejecutar: node scripts/seed-admin.js
- *
- * Requiere MONGODB_URI en .env.local
- */
+import mongoose, { Schema, type Model } from 'mongoose';
+import bcrypt from 'bcryptjs';
+import dotenv from 'dotenv';
 
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-require('dotenv').config({ path: '.env.local' });
+dotenv.config({ path: '.env.local' });
+dotenv.config({ path: '.env' });
 
-const UserSchema = new mongoose.Schema({
+interface SeedUser {
+  nombre: string;
+  cc: string;
+  email: string;
+  password: string;
+  role: 'user' | 'admin';
+}
+
+const UserSchema = new Schema<SeedUser>({
   nombre: String,
   cc: String,
   email: { type: String, unique: true },
@@ -17,12 +21,14 @@ const UserSchema = new mongoose.Schema({
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
 });
 
-const User = mongoose.models.User || mongoose.model('User', UserSchema);
+const User: Model<SeedUser> =
+  mongoose.models.User ||
+  mongoose.model<SeedUser>('User', UserSchema, 'user');
 
-async function seedAdmin() {
+async function seedAdmin(): Promise<void> {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
-    console.error('Error: Define MONGODB_URI en .env.local');
+    console.error('Error: Define MONGODB_URI en .env.local o .env');
     process.exit(1);
   }
 
@@ -54,7 +60,7 @@ async function seedAdmin() {
   await mongoose.disconnect();
 }
 
-seedAdmin().catch((err) => {
+seedAdmin().catch((err: unknown) => {
   console.error('Error:', err);
   process.exit(1);
 });

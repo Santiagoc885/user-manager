@@ -1,6 +1,17 @@
-import mongoose from 'mongoose';
+import mongoose, { Schema, type Document, type Model } from 'mongoose';
+import type { UserRole } from '@/types/user';
 
-const UserSchema = new mongoose.Schema(
+export interface IUser extends Document {
+  nombre: string;
+  cc: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const UserSchema = new Schema<IUser>(
   {
     nombre: {
       type: String,
@@ -34,4 +45,8 @@ const UserSchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.models.User || mongoose.model('User', UserSchema);
+const User: Model<IUser> =
+  mongoose.models.User ||
+  mongoose.model<IUser>('User', UserSchema, 'user');
+
+export default User;

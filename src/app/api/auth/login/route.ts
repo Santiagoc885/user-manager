@@ -3,9 +3,14 @@ import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 
-export async function POST(request) {
+interface LoginBody {
+  email?: string;
+  password?: string;
+}
+
+export async function POST(request: Request) {
   try {
-    const { email, password } = await request.json();
+    const { email, password } = (await request.json()) as LoginBody;
 
     if (!email || !password) {
       return NextResponse.json(

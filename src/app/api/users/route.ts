@@ -3,6 +3,15 @@ import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 import { sendWelcomeEmail } from '@/lib/email';
+import type { UserRole } from '@/types/user';
+
+interface CreateUserBody {
+  nombre?: string;
+  cc?: string;
+  email?: string;
+  password?: string;
+  role?: UserRole;
+}
 
 export async function GET() {
   try {
@@ -18,9 +27,10 @@ export async function GET() {
   }
 }
 
-export async function POST(request) {
+export async function POST(request: Request) {
   try {
-    const { nombre, cc, email, password, role } = await request.json();
+    const { nombre, cc, email, password, role } =
+      (await request.json()) as CreateUserBody;
 
     if (!nombre || !cc || !email || !password || !role) {
       return NextResponse.json(
@@ -55,14 +65,21 @@ export async function POST(request) {
       console.error('Error enviando email de bienvenida:', emailError);
     }
 
-    const userResponse = user.toObject();
-    delete userResponse.password;
+    const { password: _password, ...userResponse } = user.toObject();
 
     return NextResponse.json(userResponse, { status: 201 });
   } catch (error) {
     console.error('POST users error:', error);
+    const message =
+      error instanceof Error ? error.message : 'Error al crear usuario';
+    const isDev = process.env.NODE_ENV === 'development';
     return NextResponse.json(
-      { error: 'Error al crear usuario' },
+      {
+        error: isDev && message.includes('auth')
+          ? 'No se pudo conectar a MongoDB. Revisa usuario/contraseña en MONGODB_URI'
+          : 'Error al crear usuario',
+        ...(isDev && { detail: message }),
+      },
       { status: 500 }
     );
   }

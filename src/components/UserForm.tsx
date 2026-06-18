@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import styles from './UserForm.module.css';
+import type { UserFormData, UserResponse } from '@/types/user';
 
-const initialForm = {
+const initialForm: UserFormData = {
   nombre: '',
   cc: '',
   email: '',
@@ -11,10 +12,22 @@ const initialForm = {
   role: 'user',
 };
 
-export default function UserForm({ user, onSubmit, onCancel }) {
-  const [formData, setFormData] = useState(
+interface UserFormProps {
+  user?: UserResponse | null;
+  onSubmit: (formData: UserFormData) => Promise<void>;
+  onCancel: () => void;
+}
+
+export default function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
+  const [formData, setFormData] = useState<UserFormData>(
     user
-      ? { nombre: user.nombre, cc: user.cc, email: user.email, password: '', role: user.role }
+      ? {
+          nombre: user.nombre,
+          cc: user.cc,
+          email: user.email,
+          password: '',
+          role: user.role,
+        }
       : initialForm
   );
   const [loading, setLoading] = useState(false);
@@ -22,12 +35,14 @@ export default function UserForm({ user, onSubmit, onCancel }) {
 
   const isEditing = Boolean(user);
 
-  const handleChange = (e) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -41,7 +56,8 @@ export default function UserForm({ user, onSubmit, onCancel }) {
 
       await onSubmit(formData);
     } catch (err) {
-      setError(err.message);
+      const message = err instanceof Error ? err.message : 'Error al guardar';
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -53,6 +69,11 @@ export default function UserForm({ user, onSubmit, onCancel }) {
         <h2 className={styles.title}>
           {isEditing ? 'Editar usuario' : 'Crear usuario'}
         </h2>
+        <p className={styles.subtitle}>
+          {isEditing
+            ? 'Modifica los datos del usuario seleccionado'
+            : 'Completa el formulario para registrar un nuevo usuario'}
+        </p>
 
         {error && <p className={styles.error}>{error}</p>}
 

@@ -1,6 +1,21 @@
 import nodemailer from 'nodemailer';
 
-export async function sendWelcomeEmail({ nombre, email, password }) {
+interface WelcomeEmailParams {
+  nombre: string;
+  email: string;
+  password: string;
+}
+
+interface EmailResult {
+  sent: boolean;
+  reason?: string;
+}
+
+export async function sendWelcomeEmail({
+  nombre,
+  email,
+  password,
+}: WelcomeEmailParams): Promise<EmailResult> {
   const gmailUser = process.env.GMAIL_USER;
   const gmailPass = process.env.GMAIL_APP_PASSWORD;
 

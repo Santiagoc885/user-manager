@@ -33,7 +33,7 @@ cp .env.example .env.local
 # Editar .env.local con tus credenciales
 
 # Crear usuario administrador inicial
-node scripts/seed-admin.js
+npm run seed
 
 # Iniciar en desarrollo
 npm run dev
@@ -58,7 +58,7 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
 ## Credenciales por defecto (seed)
 
-Después de ejecutar `node scripts/seed-admin.js`:
+Después de ejecutar `npm run seed`:
 
 - **Email:** `admin@usermanager.com`
 - **Contraseña:** `admin123`
@@ -75,16 +75,18 @@ src/
 │   ├── dashboard/          # Dashboard protegido
 │   └── admin/users/        # CRUD de usuarios (solo admin)
 ├── components/
-│   ├── UserCard.js         # Tarjeta reutilizable de usuario
-│   └── UserForm.js         # Formulario crear/editar
+│   ├── UserCard.tsx        # Tarjeta reutilizable de usuario
+│   └── UserForm.tsx        # Formulario crear/editar
 ├── lib/
-│   ├── mongodb.js          # Conexión a MongoDB
-│   └── email.js            # Envío de emails
+│   ├── mongodb.ts          # Conexión a MongoDB
+│   └── email.ts            # Envío de emails
 ├── models/
-│   └── User.js             # Modelo Mongoose
-└── services/
-    ├── authService.js      # Servicio de autenticación
-    └── userService.js      # Servicio CRUD usuarios
+│   └── User.ts             # Modelo Mongoose
+├── services/
+│   ├── authService.ts      # Servicio de autenticación
+│   └── userService.ts      # Servicio CRUD usuarios
+└── types/
+    └── user.ts             # Tipos compartidos
 ```
 
 ## Rutas de la aplicación
@@ -118,6 +120,7 @@ src/
 ## Tecnologías
 
 - [Next.js](https://nextjs.org) 16 — App Router
+- [TypeScript](https://www.typescriptlang.org)
 - [React](https://react.dev) 19
 - [MongoDB](https://www.mongodb.com) + [Mongoose](https://mongoosejs.com)
 - [bcryptjs](https://www.npmjs.com/package/bcryptjs)
